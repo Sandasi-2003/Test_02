@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cart - ElectroPlast Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <nav class="w-full bg-white shadow-md fixed top-0 left-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <a href="index.html" class="text-2xl font-bold text-blue-600">ElectroPlast</a>
+      <ul class="hidden md:flex space-x-6">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="cart.html" class="font-semibold">Cart</a></li>
+        <li><a href="order-history.html" class="hover:text-blue-600" id="ordersLink" style="display: none;">Orders</a></li>
+        <li><a href="profile.html" class="hover:text-blue-600" id="profileLink" style="display: none;">Profile</a></li>
+        <li><a href="login.html" class="hover:text-blue-600" id="loginLink" style="display: none;">Login</a></li>
+        <li><a href="register.html" class="hover:text-blue-600" id="registerLink" style="display: none;">Register</a></li>
+        <li><a href="admin-dashboard.html" class="hover:text-blue-600" id="adminLink" style="display: none;">Admin</a></li>
+        <li><span id="userWelcome" class="text-blue-600" style="display: none;"></span>
+        <li><button id="logoutBtn" class="hover:text-blue-600" style="display: none;">Logout</button></li>
+      </ul>
+      <button class="md:hidden text-2xl" id="menuBtn"><i class="fa-solid fa-bars"></i></button>
+    </div>
+    <div id="mobileMenu" class="hidden bg-white border-t md:hidden px-6 pb-4">
+      <a href="index.html" class="block py-2">Home</a>
+      <a href="products.html" class="block py-2">Products</a>
+      <a href="shop.html" class="block py-2">Shop</a>
+      <a href="cart.html" class="block py-2 font-semibold">Cart</a>
+      <a href="order-history.html" class="block py-2" id="mobileOrders" style="display: none;">Orders</a>
+      <a href="profile.html" class="block py-2" id="mobileProfile" style="display: none;">Profile</a>
+      <a href="login.html" class="block py-2" id="mobileLogin" style="display: none;">Login</a>
+      <a href="register.html" class="block py-2" id="mobileRegister" style="display: none;">Register</a>
+      <a href="admin-dashboard.html" class="block py-2" id="mobileAdmin" style="display: none;">Admin</a>
+      <span id="mobileUser" class="block py-2 text-blue-600" style="display: none;"></span>
+      <button id="mobileLogout" class="block py-2 text-left hover:text-blue-600" style="display: none;">Logout</button>
+    </div>
+  </nav>
+
+  <main class="pt-28 max-w-7xl mx-auto px-6">
+    <h1 class="text-3xl font-bold mb-6">Shopping Cart</h1>
+    <div id="cartContent" class="bg-white rounded-lg shadow">
+      <!-- Dynamic content -->
+    </div>
+  </main>
+
+  <script src="scripts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!isAuthenticated()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      updateAuthUI();
+      renderCartPage();
+      setupCartEvents();
+    });
+
+    function renderCartPage() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const content = document.getElementById('cartContent');
+      if (cart.length === 0) {
+        content.innerHTML = '<p class="p-8 text-center text-gray-500">Your cart is empty</p>';
+        return;
+      }
+      content.innerHTML = `
+        <div class="divide-y divide-gray-200">
+          ${cart.map(item => `
+            <div class="flex items-center justify-between py-4">
+              <div class="flex items-center">
+                <img src="${item.img}" alt="${item.title}" class="w-16 h-16 object-cover rounded mr-4">
+                <div>
+                  <h3 class="font-semibold">${item.title}</h3>
+                  <p class="text-sm text-gray-500">$${item.price.toFixed(2)}</p>
+                </div>
+              </div>
+              <div class="flex items-center space-x-4">
+                <button onclick="updateQuantity(${item.id}, -1)" class="text-blue-600">-</button>
+                <span>${item.quantity}</span>
+                <button onclick="updateQuantity(${item.id}, 1)" class="text-blue-600">+</button>
+                <button onclick="removeFromCart(${item.id})" class="text-red-500 ml-4"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="p-4 border-t">
+          <div class="flex justify-between items-center">
+            <span class="text-lg font-semibold">Total: $${cart.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)}</span>
+            <div class="space-x-2">
+              <button id="clearCartBtn" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Clear Cart</button>
+              <button id="checkoutBtn" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Checkout</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+    }
+
+    function setupCartEvents() {
+      document.getElementById('checkoutBtn').addEventListener('click', handleCheckout);
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+    }
+
+    function clearCart() {
+      if (confirm('Are you sure you want to clear the entire cart?')) {
+        localStorage.removeItem('cart');
+        renderCartPage();
+      }
+    }
+
+    function updateQuantity(productId, change) {
+      let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const item = cart.find(item => item.id === productId);
+      if (item) {
+        item.quantity += change;
+        if (item.quantity <= 0) {
+          cart = cart.filter(i => i.id !== productId);
+        }
+        localStorage.setItem('cart', JSON.stringify(cart));
+        renderCartPage();
+      }
+    }
+
+    function handleCheckout() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      if (cart.length === 0) return;
+
+      // Create order
+      const orderId = Date.now();
+      const order = {
+        id: orderId,
+        date: new Date().toISOString(),
+        items: [...cart],
+        total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+        status: 'Pending'
+      };
+
+      // Get or create orders array
+      let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      orders.unshift(order);
+      localStorage.setItem('orders', JSON.stringify(orders));
+
+      // Clear cart
+      localStorage.removeItem('cart');
+
+      alert('Order placed successfully! Order ID: ' + orderId);
+      window.location.href = 'order-history.html';
+    }
+  </script>
+</body>
+</html>

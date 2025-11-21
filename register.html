@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register - ElectroPlast Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full space-y-8">
+    <div>
+      <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-green-100">
+        <i class="fa-solid fa-user-plus text-green-600"></i>
+      </div>
+      <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Create your account</h2>
+    </div>
+    <form id="registerForm" class="mt-8 space-y-6">
+      <input type="hidden" name="remember" value="true">
+      <div class="rounded-md shadow-sm -space-y-px">
+        <div>
+          <label for="name" class="sr-only">Full name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm" placeholder="Full name">
+        </div>
+        <div>
+          <label for="email-address" class="sr-only">Email address</label>
+          <input id="email-address" name="email" type="email" autocomplete="email" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm" placeholder="Email address">
+        </div>
+        <div>
+          <label for="password" class="sr-only">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm" placeholder="Password">
+        </div>
+        <div>
+          <label for="confirm-password" class="sr-only">Confirm Password</label>
+          <input id="confirm-password" name="confirm-password" type="password" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm" placeholder="Confirm Password">
+        </div>
+      </div>
+
+      <div>
+        <label for="role" class="block text-sm font-medium text-gray-700">Role</label>
+        <select id="role" required class="mt-1 block w-full rounded-md border-gray-300 py-2 px-3 shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+          <option value="user">User</option>
+          <option value="admin" id="adminOption">Admin</option>
+        </select>
+      </div>
+
+      <div>
+        <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+          <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+            <i class="fa-solid fa-user-plus"></i>
+          </span>
+          Register
+        </button>
+      </div>
+      <div class="text-center">
+        <a href="login.html" class="font-medium text-blue-600 hover:text-blue-500">Already have an account? Sign in</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="scripts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (isAuthenticated()) {
+        window.location.href = 'index.html';
+      }
+      checkAdminPermission();
+      document.getElementById('registerForm').addEventListener('submit', handleRegister);
+    });
+
+    function checkAdminPermission() {
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const hasAdmin = users.some(u => u.role === 'admin');
+      const adminOption = document.getElementById('adminOption');
+      if (hasAdmin) {
+        adminOption.disabled = true;
+        adminOption.textContent = 'Admin (Permission Required)';
+      }
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email-address').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      const role = document.getElementById('role').value;
+
+      // Validations
+      if (!name || name.length < 2) {
+        alert('Name must be at least 2 characters long.');
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert('Please enter a valid email address.');
+        return;
+      }
+      if (!password || password.length < 6) {
+        alert('Password must be at least 6 characters long.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        alert('Passwords do not match.');
+        return;
+      }
+      if (!role) {
+        alert('Please select a role.');
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const hasAdmin = users.some(u => u.role === 'admin');
+      if (role === 'admin' && hasAdmin) {
+        alert('Admin role can only be assigned by existing admin. Please contact the current admin for permission.');
+        return;
+      }
+
+      // Check if email already exists
+      if (users.find(u => u.email === email)) {
+        alert('Email already registered.');
+        return;
+      }
+
+      // Add new user
+      const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
+      const newUser = { id: newId, name, email, password, role, profilePic: '' }; // In real app, hash password
+      users.push(newUser);
+      localStorage.setItem('users', JSON.stringify(users));
+
+      // Auto-login
+      localStorage.setItem('currentUser', JSON.stringify({ id: newUser.id, name: newUser.name, email: newUser.email, role: newUser.role, profilePic: '' }));
+      alert('Registration successful! Welcome, ' + name + '!');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

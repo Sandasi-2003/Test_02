@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Order History - ElectroPlast Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <nav class="w-full bg-white shadow-md fixed top-0 left-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <a href="index.html" class="text-2xl font-bold text-blue-600">ElectroPlast</a>
+      <ul class="hidden md:flex space-x-6">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="cart.html" class="hover:text-blue-600" id="cartLink" style="display: none;">Cart</a></li>
+        <li><a href="order-history.html" class="font-semibold">Order History</a></li>
+        <li><a href="profile.html" class="hover:text-blue-600" id="profileLink" style="display: none;">Profile</a></li>
+        <li><a href="login.html" class="hover:text-blue-600" id="loginLink" style="display: none;">Login</a></li>
+        <li><a href="register.html" class="hover:text-blue-600" id="registerLink" style="display: none;">Register</a></li>
+        <li><a href="admin-dashboard.html" class="hover:text-blue-600" id="adminLink" style="display: none;">Admin</a></li>
+        <li><span id="userWelcome" class="text-blue-600" style="display: none;"></span>
+        <li><button id="logoutBtn" class="hover:text-blue-600" style="display: none;">Logout</button></li>
+      </ul>
+      <button class="md:hidden text-2xl" id="menuBtn"><i class="fa-solid fa-bars"></i></button>
+    </div>
+    <div id="mobileMenu" class="hidden bg-white border-t md:hidden px-6 pb-4">
+      <a href="index.html" class="block py-2">Home</a>
+      <a href="products.html" class="block py-2">Products</a>
+      <a href="shop.html" class="block py-2">Shop</a>
+      <a href="cart.html" class="block py-2" id="mobileCart" style="display: none;">Cart</a>
+      <a href="order-history.html" class="block py-2 font-semibold">Order History</a>
+      <a href="profile.html" class="block py-2" id="mobileProfile" style="display: none;">Profile</a>
+      <a href="login.html" class="block py-2" id="mobileLogin" style="display: none;">Login</a>
+      <a href="register.html" class="block py-2" id="mobileRegister" style="display: none;">Register</a>
+      <a href="admin-dashboard.html" class="block py-2" id="mobileAdmin" style="display: none;">Admin</a>
+      <span id="mobileUser" class="block py-2 text-blue-600" style="display: none;"></span>
+      <button id="mobileLogout" class="block py-2 text-left hover:text-blue-600" style="display: none;">Logout</button>
+    </div>
+  </nav>
+
+  <main class="pt-28 max-w-7xl mx-auto px-6">
+    <h1 class="text-3xl font-bold mb-6">Order History</h1>
+    <div id="ordersContent" class="space-y-6">
+      <!-- Dynamic content -->
+    </div>
+  </main>
+
+  <script src="scripts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!isAuthenticated()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      updateAuthUI();
+      renderOrderHistory();
+      setupOrderEvents();
+    });
+
+    function renderOrderHistory() {
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const content = document.getElementById('ordersContent');
+      if (orders.length === 0) {
+        content.innerHTML = '<p class="text-center text-gray-500 py-8">No orders yet. <a href="shop.html" class="text-blue-600">Start shopping!</a></p>';
+        return;
+      }
+      content.innerHTML = orders.map(order => `
+        <div class="bg-white rounded-lg shadow p-6">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-lg font-semibold">Order #${order.id}</h3>
+              <p class="text-sm text-gray-500">${new Date(order.date).toLocaleDateString()}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-sm font-medium ${order.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'}">${order.status}</span>
+          </div>
+          <div class="space-y-2 mb-4">
+            ${order.items.map(item => `
+              <div class="flex justify-between text-sm">
+                <span>${item.title} x ${item.quantity}</span>
+                <span>$${ (item.price * item.quantity).toFixed(2) }</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="border-t pt-4">
+            <div class="flex justify-between font-semibold">
+              <span>Total: $${order.total.toFixed(2)}</span>
+              <button onclick="reorder(${order.id})" class="text-blue-600 hover:underline">Reorder</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setupOrderEvents() {
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+    }
+
+    function reorder(orderId) {
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const order = orders.find(o => o.id === orderId);
+      if (order) {
+        localStorage.setItem('cart', JSON.stringify(order.items));
+        alert('Items added to cart for reorder!');
+        window.location.href = 'cart.html';
+      }
+    }
+  </script>
+</body>
+</html>

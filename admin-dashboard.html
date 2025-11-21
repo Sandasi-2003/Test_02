@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard - ElectroPlast</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 text-gray-800">
+  <div class="min-h-screen flex">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white shadow p-6">
+      <h2 class="font-bold text-xl mb-6">Admin</h2>
+      <ul class="space-y-3 text-sm">
+        <li><a href="#" class="flex items-center gap-2"><i class="fa-solid fa-gauge"></i> Overview</a></li>
+        <li><a href="#" class="flex items-center gap-2"><i class="fa-solid fa-boxes-stacked"></i> Products</a></li>
+        <li><a href="#" class="flex items-center gap-2"><i class="fa-solid fa-cart-shopping"></i> Orders</a></li>
+      </ul>
+    </aside>
+
+    <main class="flex-1 p-8">
+      <header class="flex justify-between items-center mb-8">
+        <h1 class="text-2xl font-bold">Dashboard</h1>
+        <div class="flex items-center gap-4">
+          <a href="profile.html" class="px-3 py-2 bg-gray-600 text-white rounded hover:bg-gray-700">Profile</a>
+          <button id="addProductBtn" class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Add Product</button>
+          <button id="logoutBtn" class="px-3 py-2 bg-red-600 text-white rounded hover:bg-red-700">Logout</button>
+        </div>
+      </header>
+
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-white p-4 rounded shadow">
+          <h3 class="text-sm text-gray-500">Total Sales</h3>
+          <p class="text-2xl font-bold">$12,450</p>
+        </div>
+        <div class="bg-white p-4 rounded shadow">
+          <h3 class="text-sm text-gray-500">Orders</h3>
+          <p class="text-2xl font-bold">128</p>
+        </div>
+        <div class="bg-white p-4 rounded shadow">
+          <h3 class="text-sm text-gray-500">Products</h3>
+          <p class="text-2xl font-bold" id="productCount">52</p>
+        </div>
+      </section>
+
+      <section class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white p-4 rounded shadow">
+          <h4 class="font-semibold mb-2">Sales (Last 6 months)</h4>
+          <canvas id="salesChart" height="160"></canvas>
+        </div>
+        <div class="bg-white p-4 rounded shadow">
+          <h4 class="font-semibold mb-2">Top Products</h4>
+          <ul id="topProducts" class="space-y-2 text-sm text-gray-700">
+            <!-- filled by scripts.js -->
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Product Modal -->
+  <div id="addProductModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96">
+      <h3 class="text-xl font-semibold mb-4">Add New Product</h3>
+      <form id="addProductForm">
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">Title</label>
+          <input type="text" id="productTitle" required class="w-full px-3 py-2 border rounded" placeholder="Product title" />
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">Price</label>
+          <input type="number" id="productPrice" step="0.01" min="0" required class="w-full px-3 py-2 border rounded" placeholder="Price" />
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">Category</label>
+          <select id="productCategory" required class="w-full px-3 py-2 border rounded">
+            <option value="">Select Category</option>
+            <option value="electrical">Electrical</option>
+            <option value="lighting">Lighting</option>
+            <option value="plastic">Plastic</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">Image URL</label>
+          <input type="url" id="productImg" required class="w-full px-3 py-2 border rounded" placeholder="Image URL" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="cancelBtn" class="px-4 py-2 text-gray-600 border rounded">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Add Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <script src="scripts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!isAuthenticated() || !isAdmin()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      updateAuthUI();
+      setupAdminEvents();
+      renderTopProducts();
+      initChart();
+      updateProductCount();
+    });
+
+    function setupAdminEvents() {
+      document.getElementById('addProductBtn').addEventListener('click', () => {
+        document.getElementById('addProductModal').classList.remove('hidden');
+      });
+
+      document.getElementById('cancelBtn').addEventListener('click', () => {
+        document.getElementById('addProductModal').classList.add('hidden');
+        document.getElementById('addProductForm').reset();
+      });
+
+      document.getElementById('addProductForm').addEventListener('submit', handleAddProduct);
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const title = document.getElementById('productTitle').value.trim();
+      const price = parseFloat(document.getElementById('productPrice').value);
+      const category = document.getElementById('productCategory').value;
+      const img = document.getElementById('productImg').value.trim();
+
+      // Validations
+      if (!title || title.length < 3) {
+        alert('Title must be at least 3 characters long.');
+        return;
+      }
+      if (isNaN(price) || price <= 0) {
+        alert('Price must be a positive number.');
+        return;
+      }
+      if (!category) {
+        alert('Please select a category.');
+        return;
+      }
+      if (!img || !isValidUrl(img)) {
+        alert('Please provide a valid image URL.');
+        return;
+      }
+
+      // Add to PRODUCTS array (in real app, save to backend/DB)
+      const newId = Math.max(...PRODUCTS.map(p => p.id)) + 1;
+      PRODUCTS.push({ id: newId, title, price, category, img });
+      saveProducts();
+
+      // Reset form and close modal
+      document.getElementById('addProductForm').reset();
+      document.getElementById('addProductModal').classList.add('hidden');
+
+      // Update UI
+      updateProductCount();
+      renderTopProducts();
+      alert('Product added successfully!');
+    }
+
+    function isValidUrl(string) {
+      try {
+        new URL(string);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function updateProductCount() {
+      document.getElementById('productCount').textContent = PRODUCTS.length;
+    }
+
+    function renderTopProducts() {
+      // Sort by price descending for "top"
+      const top = [...PRODUCTS].sort((a, b) => b.price - a.price).slice(0, 5);
+      const ul = document.getElementById('topProducts');
+      ul.innerHTML = top.map(p => `<li>${p.title} - $${p.price.toFixed(2)}</li>`).join('');
+    }
+
+    function initChart() {
+      const ctx = document.getElementById('salesChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{
+            label: 'Sales',
+            data: [1200, 1900, 3000, 5000, 2000, 3000],
+            borderColor: 'rgb(59, 130, 246)',
+            tension: 0.1
+          }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+    }
+  </script>
+</body>
+</html>

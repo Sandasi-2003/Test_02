@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ElectroPlast Store</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+
+<!-- Navbar -->
+<nav class="w-full bg-white shadow-md fixed top-0 left-0 z-50">
+<div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+<a href="index.html" class="text-2xl font-bold text-blue-600">ElectroPlast Store</a>
+<ul class="hidden md:flex space-x-8 font-medium">
+<li><a href="index.html" class="hover:text-blue-600">Home</a></li>
+<li><a href="products.html" class="hover:text-blue-600">Products</a></li>
+<li><a href="shop.html" class="hover:text-blue-600">Shop</a></li>
+<li><a href="cart.html" class="hover:text-blue-600" id="cartLink" style="display: none;">Cart</a></li>
+<li><a href="order-history.html" class="hover:text-blue-600" id="ordersLink" style="display: none;">Orders</a></li>
+<li><a href="profile.html" class="hover:text-blue-600" id="profileLink" style="display: none;">Profile</a></li>
+<li><a href="login.html" class="hover:text-blue-600" id="loginLink" style="display: none;">Login</a></li>
+<li><a href="register.html" class="hover:text-blue-600" id="registerLink" style="display: none;">Register</a></li>
+<li><a href="admin-dashboard.html" class="hover:text-blue-600" id="adminLink" style="display: none;">Admin</a></li>
+<li><span id="userWelcome" class="text-blue-600" style="display: none;"></span>
+<li><button id="logoutBtn" class="hover:text-blue-600" style="display: none;">Logout</button></li>
+</ul>
+<button class="md:hidden text-2xl" id="menuBtn"><i class="fa-solid fa-bars"></i></button>
+</div>
+
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" class="hidden bg-white border-t md:hidden px-6 pb-4">
+<a href="index.html" class="block py-2">Home</a>
+<a href="products.html" class="block py-2">Products</a>
+<a href="shop.html" class="block py-2">Shop</a>
+<a href="cart.html" class="block py-2" id="mobileCart" style="display: none;">Cart</a>
+<a href="order-history.html" class="block py-2" id="mobileOrders" style="display: none;">Orders</a>
+<a href="profile.html" class="block py-2" id="mobileProfile" style="display: none;">Profile</a>
+<a href="login.html" class="block py-2" id="mobileLogin" style="display: none;">Login</a>
+<a href="register.html" class="block py-2" id="mobileRegister" style="display: none;">Register</a>
+<a href="admin-dashboard.html" class="block py-2" id="mobileAdmin" style="display: none;">Admin</a>
+<span id="mobileUser" class="block py-2 text-blue-600" style="display: none;"></span>
+<button id="mobileLogout" class="block py-2 text-left hover:text-blue-600" style="display: none;">Logout</button>
+</div>
+</nav>
+
+
+<!-- Hero Section -->
+<section id="home" class="pt-28 pb-20 bg-gradient-to-r from-blue-500 to-blue-700 text-white">
+<div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10 items-center">
+<div>
+<h2 class="text-4xl md:text-5xl font-bold leading-tight">Your Trusted Electrical & Plastic Goods Store</h2>
+<p class="mt-4 text-lg">Quality electrical items and durable plastic products for your home and business.</p>
+<a href="products.html" class="inline-block mt-6 bg-white text-blue-700 px-6 py-3 rounded-lg font-semibold shadow-md hover:bg-gray-200">Explore Products</a>
+</div>
+<div class="flex justify-center">
+<img src="https://cdn-icons-png.flaticon.com/512/1046/1046857.png" alt="Electrical Goods" class="w-72 md:w-96 drop-shadow-xl" />
+</div>
+</div>
+</section>
+
+
+<!-- Quick Links -->
+<section class="py-20">
+<div class="max-w-7xl mx-auto px-6 text-center">
+<h2 class="text-3xl font-bold mb-10">Quick Access</h2>
+<div class="grid md:grid-cols-3 gap-10">
+<a href="products.html" class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition block">
+<i class="fa-solid fa-boxes-stacked text-4xl text-blue-600"></i>
+<h3 class="text-xl font-semibold mt-4">Products Page</h3>
+</a>
+<a href="shop.html" class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition block">
+<i class="fa-solid fa-cart-shopping text-4xl text-blue-600"></i>
+<h3 class="text-xl font-semibold mt-4">Online Shop</h3>
+</a>
+<a href="admin-dashboard.html" class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition block">
+<i class="fa-solid fa-user-shield text-4xl text-blue-600"></i>
+<h3 class="text-xl font-semibold mt-4">Admin Dashboard</h3>
+</a>
+</div>
+</div>
+</section>
+
+<script src="scripts.js"></script>
+<script>
+// Mobile menu toggle
+document.addEventListener('DOMContentLoaded', () => {
+  updateAuthUI();
+});
+</script>
+</body>
+</html>
